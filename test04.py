@@ -123,14 +123,14 @@ def show_game_rule():
     pass
 
 
-def check_result(hp):
-    # ゲームの結果を判定する
-    if hp < 0:
-        if floor == 3:
-            return "クリア"
-        pass
-    else:
-        return "ゲームオーバー"
+# def check_result(hp):
+#     # ゲームの結果を判定する
+#     if hp < 0:
+#         if floor == 3:
+#             return "クリア"
+#         pass
+#     else:
+#         return "ゲームオーバー"
 
 
 def show_result(floor, result):
@@ -183,15 +183,15 @@ class Player(Character):  # characterから継承
     update_player_card：プレイヤー手札の更新
     """
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, x, y):
         self.count_order = 0
         self.player_card = {"card_color": None, "card_num": None}
-        self.count_order += 1
+        super().__init__(x, y)
         
     def update_player_card(self, card_color, card_num):  # プレイヤー手札の更新
         self.player_card["card_color"] = card_color
         self.player_card["card_num"] = card_num
+        self.count_order += 1
         
 
 
@@ -206,8 +206,8 @@ class Enemy(Character):  # characterから継承
     pos_update：enemy_rangeを更新
     """
     def __init__(self, x, y, enemy_range):
-        super().__init__()
         self.enemy_range = enemy_range
+        super().__init__()
 
     def pos_update(self, dx, dy):
         # ここ、あとで特定処理
@@ -251,16 +251,18 @@ class Dungeon:
     max_order = int
     
     def __init__(self):
-        self.floor = 1
+        self.floor = floor1
     def update_cell(self, x, y, color, num):
         self.floor[y][x]["card_color"] = color  # あとで
         self.floor[y][x]["card_num"] = num  # あとで
     def show_game_rule(self):  # ゲームルールを表示
         pass
-    def show_floor_data(self):  # 現在のフロア情報を表示
-        pass
+    def show_floor_data(self, x, y):  # 現在のフロア情報を表示
+        print("フロア表示予定")
+        print(f"プレイヤー位置{x}, {y}")
+        print(self.floor)
     def show_player_data(self):  # プレイヤー情報の表示
-        pass
+        print("プレイヤー情報表示予定")
 
 
 
@@ -291,17 +293,17 @@ def gameloop():  # あとで
     game = True  # 仮置き、falseでゲーム終了
     dungeon = Dungeon() # ダンジョン初期化
     
-    player = Player()   # プレイヤー初期化
-    enemy1 = Enemy()    # えねみー初期化
-    enemy2 = Enemy()
-    enemy3 = Enemy()
-    enemy_liset = [enemy1, enemy2, enemy3]
+    player = Player(0, 0)   # プレイヤー初期化
+    # enemy1 = Enemy()    # えねみー初期化
+    # enemy2 = Enemy()
+    # enemy3 = Enemy()
+    # enemy_liset = [enemy1, enemy2, enemy3]
 
     # 終了判定
 
     while game and player.hp >= 0:  # ゲームループ
-        # dungeon.show_player_data()    # プレイヤー情報表示
-        # dungeon.show_floor_data()     # フロア情報表示
+        dungeon.show_player_data()    # プレイヤー情報表示
+        dungeon.show_floor_data(player.pos[0], player.pos[1])     # フロア情報表示
         
 
         # 移動処理
@@ -323,9 +325,11 @@ def gameloop():  # あとで
                     dx = 1
                     dy = 0
                 # 移動可否判定
-                tx += player.pos[0]
-                ty += player.pos[1]
-                if 0 <= tx <= 4 and 0 <= ty <= 4:# 範囲制限
+                print("debug", move_input)
+                dx += player.pos[0]
+                dy += player.pos[1]
+                # print("debug", move_input)
+                if 0 <= dx <= 4 and 0 <= dy <= 4:# 範囲制限
                     if dungeon.floor[dy][dx]:# 札制限、あとで
                         player.pos_update()# 移動処理
                         break
